@@ -134,7 +134,14 @@ const stage=$('lab');
    const el=$('rackCanvas'),view=new T.WebGLRenderer({canvas:el,alpha:true,antialias:true});
    view.setPixelRatio(Math.min(devicePixelRatio,1.8));view.toneMapping=T.ACESFilmicToneMapping;
    const studio=new T.Scene(),eye=new T.PerspectiveCamera(29,1,.05,60);
-   studio.environment=scene.environment;
+   const softbox=picture(1024,512,(c,w,h)=>{
+    const sky=c.createLinearGradient(0,0,0,h);
+    [[0,'#e1e9fa'],[.32,'#a4b3ce'],[.46,'#526079'],[.51,'#202536'],[.64,'#647086'],[1,'#272e40']].forEach(([p,col])=>sky.addColorStop(p,col));
+    c.fillStyle=sky;c.fillRect(0,0,w,h);
+    c.fillStyle='#fff9ee';c.fillRect(64,85,290,98);c.fillRect(620,172,140,110);
+    c.fillStyle='#c2d7ff';c.fillRect(832,104,46,242);c.fillRect(425,190,84,95)
+   });
+   softbox.mapping=T.EquirectangularReflectionMapping;studio.environment=softbox;studio.environmentIntensity=1.45;view.toneMappingExposure=1.16;
    const model=S[0].g.clone(),[board,cover]=model.children;
    studio.add(model,new T.HemisphereLight(0xfffaff,0x596377,1.5));
    for(const [x,y,z,c] of [[4,6,3,0xffeee0],[-4,2,-3,0x83baff]]){
