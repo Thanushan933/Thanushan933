@@ -81,7 +81,7 @@ room(0,g=>{
 // 1 to 5. the three servers of the lab
 const stage=$('lab');
 {const W=4.4,H=.56,D=3,world=new T.Group(),holder=new T.Group();holder.position.z=zOf(1);holder.add(world);scene.add(holder);
- const M={case:metal('#cfc6c1',.24),dark:metal('#17131a',.34),bay:metal('#3a333b',.28),fin:metal('#f3ece8',.18),copper:metal('#ff8a5c',.2),board:new T.MeshStandardMaterial({color:'#4a1230',roughness:.45,metalness:.5}),ram:metal('#241d26',.35),gold:metal('#ffc56b',.25),hole:metal('#020102',.9,0)};
+ const M={case:metal('#cfc6c1',.24),dark:metal('#17131a',.34),bay:metal('#3a333b',.28),fin:metal('#f3ece8',.18),copper:metal('#ff8a5c',.2),board:new T.MeshStandardMaterial({color:'#135450',roughness:.45,metalness:.5}),ram:metal('#241d26',.35),gold:metal('#ffc56b',.25),hole:metal('#020102',.9,0)};
  const fans=[];
  const build=name=>{const g=new T.Group(),lid=new T.Group(),core=new T.Group(),f=D/2;g.add(core,lid);
   add(g,box(W,.06,D,.02),M.case,0,-H/2+.03,0);for(const s of[-1,1])add(g,box(.06,H,D,.02),M.case,s*(W/2-.03),0,0);add(g,box(W,H,.06,.02),M.case,0,0,-f+.03);
@@ -94,15 +94,83 @@ const stage=$('lab');
   for(const x of[-.85,.75]){add(core,box(.86,.05,.78,.02),M.copper,x,-.13,-.5);many(core,new T.BoxGeometry(.012,.27,.76),M.fin,range(24).map(i=>[x-.4+i*.0348,.03,-.5]));const k=[-.62,-.56,-.5,.5,.56,.62];many(core,new T.BoxGeometry(.025,.22,.8),M.ram,k.map(q=>[x+q,0,-.5]));many(core,new T.BoxGeometry(.03,.02,.8),M.gold,k.map(q=>[x+q,.115,-.5]))}
   range(6).forEach(i=>{const x=-1.72+i*.69,fan=new T.Group();fan.position.set(x,0,.42);add(core,box(.6,.42,.2,.05),M.dark,x,0,.42);add(core,new T.TorusGeometry(.185,.016,8,32),M.case,x,0,.53);add(fan,new T.CylinderGeometry(.06,.06,.05,16).rotateX(Math.PI/2),M.copper,0,0,.12);range(7).forEach(k=>{const h=new T.Group();h.rotation.z=k/7*TAU;add(h,new T.BoxGeometry(.055,.12,.01),M.fin,0,.11,.115).rotation.y=.6;fan.add(h)});core.add(fan);fans.push(fan)});
   many(core,new T.BoxGeometry(.13,.05,.13),M.gold,range(14).map(i=>[-1.8+i*.28,-.14,-1.15]));
-  add(lid,box(W-.02,.03,D-.1,.012),glass(),0,H/2,-.04);for(const s of[-1,1])add(lid,box(.05,.04,D-.1,.015),M.case,s*(W/2-.03),H/2,-.04);
+  // Mechanical details, shared geometries for repeated parts.
+  const row=range(8).map(i=>[-1.32+(i%4)*.72,i<4?.125:-.125,f+.1]);
+  many(g,new T.BoxGeometry(.4,.014,.006),M.hole,row.map(([x,y,z])=>[x-.06,y,z+.016]));
+  many(g,new T.CylinderGeometry(.013,.013,.012,8),M.fin,[-2.13,2.13].flatMap(x=>[-.2,.2].map(y=>[x,y,f+.055,Math.PI/2])));
+  many(g,new T.BoxGeometry(.018,.11,.016),M.hole,row.flatMap(([x,y,z])=>range(3).map(i=>[x-.32+i*.022,y,z])));
+  many(core,new T.BoxGeometry(.63,.09,.63),M.bay,range(4).map(i=>[-1.32+i*.72,-.06,1.08]));
+  many(core,new T.BoxGeometry(.59,.014,.58),M.case,range(4).map(i=>[-1.32+i*.72,0,1.08]));
+  many(core,new T.BoxGeometry(.22,.012,.29),M.dark,range(4).map(i=>[-1.32+i*.72,.014,1.08]));
+  many(core,new T.CylinderGeometry(.038,.038,.1,12),M.case,range(24).map(i=>[-1.9+i*.16,-.106,-1.02]));
+  many(core,new T.BoxGeometry(.018,.09,.071),M.hole,[-.85,.75].flatMap(x=>[-.62,-.56,-.5,.5,.56,.62].flatMap(q=>range(7).map(i=>[x+q+.016,.035,-.79+i*.097]))));
+  for(const x of [-1.85,1.8]){
+    add(core,box(.48,.31,1.2,.025),M.case,x,.003,-.64);
+    many(core,new T.BoxGeometry(.34,.007,.023),M.hole,range(16).map(i=>[x,.16,-1.1+i*.054]));
+    add(g,box(.42,.27,.055),M.dark,x,0,-f);
+    add(g,box(.22,.14,.045),M.hole,x,0,-f-.036);
+    add(g,box(.27,.025,.08),M.copper,x,-.095,-f-.058);
+  }
+  many(g,new T.BoxGeometry(.23,.18,.06),M.fin,range(4).map(i=>[-.52+i*.33,0,-f]));
+  many(g,new T.BoxGeometry(.18,.13,.06),M.hole,range(4).map(i=>[-.52+i*.33,0,-f-.01]));
+  many(g,new T.BoxGeometry(.012,.024,.016),M.gold,range(32).map(i=>[-.59+Math.floor(i/8)*.33+i%8*.02,-.04,-f-.041]));
+  many(g,new T.BoxGeometry(.1,.022,.021),M.hole,[-1,1].flatMap(q=>range(12).map(i=>[q*(.8+i*.066),.1,-f-.006])));
+  const panel=metal('#a6adb7',.32,.85);
+  add(lid,box(W-.02,.03,D-.1,.012),panel,0,H/2,-.04);
+  many(lid,new T.BoxGeometry(.17,.004,.018),M.dark,[-1,1].flatMap(q=>range(60).map(i=>[q*(.9+(i%5)*.23),H/2+.016,-1.17+Math.floor(i/5)*.046])));
+  add(lid,new T.PlaneGeometry(1.6,.38).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:picture(768,180,(c,w,h)=>{c.fillStyle='#19212a';c.fillRect(0,0,w,h);c.fillStyle='#fff';c.font='bold 62px monospace';c.fillText('TR / '+name.toUpperCase(),24,75);c.font='34px monospace';c.fillText('VIRTUAL LAB   •   ALMALINUX 10',24,139)})}),0,H/2+.018,.93);
+  for(const s of[-1,1])add(lid,box(.05,.04,D-.1,.015),M.case,s*(W/2-.03),H/2,-.04);
   world.add(g);return{g,lid,core,led,strip}};
  const S=['srv1','srv2','srv3'].map(build),v=a=>new T.Vector3(...a);
+
+// On-demand product viewer. Geometry and environment are shared with the lab.
+ const open=$('exploreRack'),dialog=$('rackViewer');
+ if(open&&dialog&&dialog.showModal){
+  let init=false,renderNow;
+  open.hidden=false;
+  open.onclick=()=>{
+   dialog.showModal();
+   if(init){renderNow();return}
+   const el=$('rackCanvas'),view=new T.WebGLRenderer({canvas:el,alpha:true,antialias:true});
+   view.setPixelRatio(Math.min(devicePixelRatio,1.8));view.toneMapping=T.ACESFilmicToneMapping;
+   const studio=new T.Scene(),eye=new T.PerspectiveCamera(29,1,.05,60);
+   studio.environment=scene.environment;
+   const model=S[0].g.clone(),[board,cover]=model.children;
+   studio.add(model,new T.HemisphereLight(0xfffaff,0x596377,1.5));
+   for(const [x,y,z,c] of [[4,6,3,0xffeee0],[-4,2,-3,0x83baff]]){
+    const light=new T.DirectionalLight(c,3);light.position.set(x,y,z);studio.add(light)
+   }
+   let yaw=-.48,pitch=.36,lift=0,zoom=1,goal=[yaw,pitch,lift,zoom],raf=0,drag=null;
+   const drawRack=()=>{
+    raf=0;if(!dialog.open)return;
+    const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;
+    const vals=[yaw,pitch,lift,zoom],d=goal.map((v,i)=>v-vals[i]),moving=!calm&&d.some(x=>Math.abs(x)>.001);
+    [yaw,pitch,lift,zoom]=goal.map((v,i)=>moving?v-d[i]*.87:v);
+    if(eye.userData.w!==w||eye.userData.h!==h){view.setSize(w,h,false);eye.userData={w,h}}eye.aspect=w/h;eye.position.z=Math.max(9.8,11.8/eye.aspect)/zoom;eye.updateProjectionMatrix();
+    model.position.set(0,-lift*.63,0);model.scale.setScalar(1);model.visible=true;model.rotation.set(pitch,yaw,0);
+    cover.visible=!cover.userData.hidden;board.position.y=lift*.57;cover.position.set(0,lift*1.72,-lift*.84);cover.rotation.x=-lift*.19;
+    view.render(studio,eye);if(moving)renderNow()
+   };
+   renderNow=()=>{if(!raf)raf=requestAnimationFrame(drawRack)};
+   const presets=[[-.48,.36,0,1],[-.38,.57,1,.89],[0,.05,0,1.14],[Math.PI,.08,0,1.12],[0,1.42,1,1.07]];
+   dialog.querySelectorAll('[data-view]').forEach((btn,i)=>btn.onclick=()=>{
+    goal=presets[i].slice();cover.userData.hidden=i===4;
+    dialog.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+    dialog.querySelectorAll('[data-note]').forEach((p,j)=>p.hidden=j!==i);renderNow()
+   });
+   el.onpointerdown=e=>{drag=[e.clientX,e.clientY,yaw,pitch];el.setPointerCapture(e.pointerId)};
+   el.onpointermove=e=>{if(!drag)return;goal[0]=drag[2]+(e.clientX-drag[0])*.012;goal[1]=clamp(drag[3]+(e.clientY-drag[1])*.012,-1.45,1.55);renderNow()};
+   el.onlostpointercapture=()=>drag=null;
+   el.onkeydown=e=>{const a=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].indexOf(e.key);if(a<0)return;e.preventDefault();goal[a>>1]+=(a%2?1:-1)*.18;renderNow()};
+   new ResizeObserver(renderNow).observe(el);init=true;renderNow()
+  }
+ }
  const curves=[[[0,4.6,0],[0,3,0],[0,1.9,0],[0,1.65,0]],[[-.5,1.05,0],[-.6,.4,.2],[-1.8,.2,.3],[-1.9,-.62,.3]],[[.5,1.05,0],[.6,.4,.2],[1.8,.2,.3],[1.9,-.62,.3]]].map(a=>new T.CubicBezierCurve3(...a.map(v)));
  const net=new T.Group();world.add(net);const pipe=glass('#ffd0c0',.3),pipes=curves.map(c=>add(net,new T.TubeGeometry(c,40,.055,12),pipe)),spark=glow(HOT,3),dots=range(24).map(()=>add(net,new T.SphereGeometry(.05,14,10),spark));
  const pose=[0,
-  {p:[[0,1.8,0],[0,0,0],[0,-1.8,0]],l:[.6,.6,.6],ry:.55,rx:.4,y:.1,n:0},{p:[[0,.3,0],[0,-10,0],[0,-13,0]],l:[1,0,0],ry:-.5,rx:.56,y:.5,n:0},{p:[[0,10,0],[0,.2,0],[0,-10,0]],l:[0,1,0],ry:.62,rx:.5,y:.4,n:0},{p:[[0,13,0],[0,10,0],[0,0,0]],l:[0,0,1],ry:-.32,rx:.3,y:.3,n:0},{p:[[0,1.35,0],[-1.9,-.95,.3],[1.9,-.95,.3]],l:[0,0,0],ry:-.3,rx:.34,y:.35,n:1}];
+  {p:[[0,1.8,0],[0,0,0],[0,-1.8,0]],l:[0,0,0],ry:.55,rx:.4,y:.1,n:0},{p:[[0,.3,0],[0,-10,0],[0,-13,0]],l:[1,0,0],ry:-.5,rx:.72,y:.5,n:0},{p:[[0,10,0],[0,.2,0],[0,-10,0]],l:[0,1,0],ry:.62,rx:.5,y:.4,n:0},{p:[[0,13,0],[0,10,0],[0,0,0]],l:[0,0,1],ry:-.32,rx:.3,y:.3,n:0},{p:[[0,1.35,0],[-1.9,-.95,.3],[1.9,-.95,.3]],l:[0,0,0],ry:-.3,rx:.34,y:.35,n:1}];
  rooms.push({i:1,last:5,g:holder,tick:(t,out,cur)=>{const c=clamp(cur,1,5),i=Math.min(4,Math.floor(c)),k=ease(clamp((c-i-.1)/.8)),A=pose[i],B=pose[i+1],m=q=>mix(A[q],B[q],k),cut=stage.classList.contains('cut'),n=m('n');
-  S.forEach((s,j)=>{const a=A.p[j],b=B.p[j],l=mix(A.l[j],B.l[j],k);s.g.position.set(mix(a[0],b[0],k),mix(a[1],b[1],k)-m('y')+(calm?0:Math.sin(t*1.1+j)*.03),mix(a[2],b[2],k));s.g.scale.setScalar(mix(1,.74,n));s.g.visible=Math.abs(s.g.position.y)<6.5;s.lid.position.y=l*1;s.lid.rotation.x=-l*.12;s.core.position.y=l*.32;
+  S.forEach((s,j)=>{const a=A.p[j],b=B.p[j],l=mix(A.l[j],B.l[j],k);s.g.position.set(mix(a[0],b[0],k),mix(a[1],b[1],k)-m('y')+(calm?0:Math.sin(t*1.1+j)*.03),mix(a[2],b[2],k));s.g.scale.setScalar(mix(1,.74,n));s.g.visible=Math.abs(s.g.position.y)<6.5;s.lid.position.y=l*1.65;s.lid.position.z=-l*1.85;s.lid.rotation.x=-l*.24;s.core.position.y=l*.51;
    const off=cut&&j===1;s.led.color.set(off?'#ff2020':'#7dffb4').multiplyScalar(off?2:1.2+.5*Math.sin(t*5+j*2));s.strip.color.set(off?'#1b1518':HOT).multiplyScalar(2)});
   world.rotation.set(m('rx'),m('ry')+(calm?0:Math.sin(t*.35)*.07),0);net.position.y=-m('y');
   fans.forEach((f,j)=>{if(!calm&&!(cut&&j>5&&j<12))f.rotation.z=t*9});
@@ -178,7 +246,7 @@ const frame=now=>{const raw=(now-last)/1000||.016,dt=Math.min(.25,raw),t=calm?2:
 
 let lenis=null;if(!calm){lenis=new Lenis({anchors:true,lerp:.09});root.classList.add('spin')}
 root.classList.add('gl');
-const loop=now=>{requestAnimationFrame(loop);if(document.hidden)return;lenis&&lenis.raf(now);if(calm&&!fresh&&where()===cur&&!dirty)return;dirty=false;frame(now)};let dirty=true;
+const loop=now=>{requestAnimationFrame(loop);if(document.hidden||document.getElementById("rackViewer")?.open)return;lenis&&lenis.raf(now);if(calm&&!fresh&&where()===cur&&!dirty)return;dirty=false;frame(now)};let dirty=true;
 addEventListener('resize',()=>{size();dirty=true});new ResizeObserver(measure).observe(document.body);
 new MutationObserver(()=>{dirty=true;measure()}).observe(stage,{attributes:true,attributeFilter:['class']});
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1}},{passive:true});
