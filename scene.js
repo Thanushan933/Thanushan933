@@ -154,7 +154,7 @@ const measure=()=>{tops=secs.map(({e})=>{const b=e.getBoundingClientRect();retur
 const size=()=>{W=innerWidth;H=innerHeight;if(phone||W<860)H=Math.max(H,canvas.clientHeight);r.setPixelRatio(dpr);r.setSize(W,H,false);fx.setPixelRatio(dpr);fx.setSize(W,H);cam.aspect=W/H;
  cam.fov=W>860?32*Math.max(1,1.72/cam.aspect):clamp(32*Math.pow(1.2/cam.aspect,.72),32,64);
  heroScale=clamp(2*Math.tan(cam.fov*Math.PI/360)*dist[0]*cam.aspect*.88/8.5,.3,1.45);measure();
- if(cards.length){const w=cards[0].offsetWidth;ring.style.setProperty('--r',w*1.52+'px');fit=Math.min(1,(innerHeight-90)/Math.max(...cards.map(c=>c.offsetHeight))*.97)}};
+ if(cards.length){const w=cards[0].offsetWidth;ring.style.setProperty('--r',w*2.02+'px');fit=Math.min(1,(innerHeight-90)/Math.max(...cards.map(c=>c.offsetHeight))*.97)}};
 // position on the road: a section is "reached" when its middle meets the middle of the screen
 const where=()=>{const y=scrollY,a=tops.map(q=>q.y+Math.max(0,q.h-innerHeight)*.0);let i=0;while(i<secs.length-1&&y>=a[i+1])i++;if(i===secs.length-1)return secs[i].s;
  const hold=Math.max(0,tops[i].h-innerHeight*1.0),k=clamp((y-a[i]-hold)/Math.max(1,a[i+1]-a[i]-hold));return mix(secs[i].s,secs[i+1].s,k)};
@@ -171,7 +171,7 @@ const frame=now=>{const raw=(now-last)/1000||.016,dt=Math.min(.25,raw),t=calm?2:
   o.tick(t,o.i?0:clamp(out*1.25),cur)}
  portals.forEach((p,j)=>{const d=z-p.g.position.z;p.g.visible=d>-1&&d<60;p.ring.rotation.z=t*.1;p.h.material.opacity=.34*clamp((d-4)/10)*(slot[i]===8||cur>13.4&&cur<14.6?.45:1)});
  dust.position.z=0;{const P=dust.geometry.attributes.position,A=P.array;for(let q=2;q<A.length;q+=3){if(A[q]>z+1)A[q]-=80;else if(A[q]<z-80)A[q]+=80}P.needsUpdate=true}
- if(cards.length&&root.classList.contains('spin')){const q=$('ats-ring').getBoundingClientRect(),u=clamp(-q.top/(q.height-innerHeight)),g=u*(cards.length-1);ry+=(g-ry)*(1-Math.exp(-dt*7));ring.style.transform=`scale(${fit}) translateZ(calc(var(--r)*-1)) rotateY(${-ry*40}deg)`;cards.forEach((c,j)=>{const d=Math.abs(j-ry);c.style.opacity=clamp(1.45-d*.62);c.style.visibility=d>2.4?'hidden':'visible'})}
+ if(cards.length&&root.classList.contains('spin')){const q=$('ats-ring').getBoundingClientRect(),u=clamp(-q.top/(q.height-innerHeight)),g=u*(cards.length-1);ry+=(g-ry)*(1-Math.exp(-dt*7));ring.style.transform=`scale(${fit}) translateZ(calc(var(--r)*-1)) rotateY(${-ry*30}deg)`;cards.forEach((c,j)=>{const d=Math.abs(j-ry);c.style.opacity=clamp(1.45-d*.62);c.style.visibility=d>2.4?'hidden':'visible'})}
  fx.render(dt);
  // keep it smooth on modest machines: lower the resolution when frames are slow
  if(raw<.4){slow=slow*.95+raw*.05;if(slow>.03&&dpr>.8&&now>4000){dpr=Math.max(.8,dpr-.25);slow=.016;size();if(dpr<1.1)bloom.enabled=dpr>.85}}};
